@@ -16,7 +16,7 @@ services:
       - "8081:5000"
     environment:
       ASPNETCORE_URLS: "http://0.0.0.0:5000"
-      ConnectionStrings__DefaultConnection: "Server=database,1433;Database=simple_crud;User Id=sa;Password=${DB_PASSWORD:?Define DB_PASSWORD in .env};Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=true"
+      ConnectionStrings__DefaultConnection: "Server=database,1433;Database=simple_crud;User Id=sa;Password=${DB_PASSWORD:?Define DB_PASSWORD in .env or GitHub Actions};Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=true"
     depends_on:
       database:
         condition: service_healthy
@@ -31,7 +31,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: "${DB_PASSWORD:?Define DB_PASSWORD in .env}"
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:?Define DB_PASSWORD in .env or GitHub Actions}"
     healthcheck:
       test:
         - CMD-SHELL

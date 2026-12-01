@@ -24,14 +24,12 @@ jobs:
   build:
     needs: test
     runs-on: self-hosted
-    env:
-      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
 
       - name: Construir imágenes
-        run: docker compose build --no-cache
+        run: DB_PASSWORD=build-only docker compose build --no-cache
 
   deploy:
     needs: build
@@ -44,5 +42,9 @@ jobs:
 
       - name: Desplegar contenedores
         run: |
+          if [ -z "$DB_PASSWORD" ]; then
+            echo "Configure el secreto DB_PASSWORD en GitHub Actions."
+            exit 1
+          fi
           docker compose down --rmi all || true
           docker compose up -d --build
