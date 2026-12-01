@@ -31,14 +31,17 @@ namespace webapi
         {
             services.AddControllers();
 
-            // Register DB Context
-            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(@"Server=tcp:testserver0002.database.windows.net,1433;Initial Catalog=testdb;Persist Security Info=False;User ID=ssa;Password=JejeM0nster;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"));
-
-            // register cors Policy
-            services.AddCors(options => options.AddPolicy("CorsPolicy", policy =>
+            var connectionString = Configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                policy.AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithOrigins("http://localhost:4200");
-            }));
+                throw new InvalidOperationException(
+                    "Connection string 'DefaultConnection' is not configured.");
+            }
+
+            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+
+            services.AddCors(options => options.AddPolicy("CorsPolicy", policy =>
+                policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
             // services
             services.AddTransient<IMainHub, MainHub>();
@@ -49,6 +52,12 @@ namespace webapi
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            using (var scope = app.ApplicationServices.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                dbContext.Database.Migrate();
+            }
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -58,9 +67,9 @@ namespace webapi
 
             app.UseRouting();
 
-            app.UseAuthorization();
-
             app.UseCors("CorsPolicy");
+
+            app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>
             {

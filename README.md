@@ -10,6 +10,24 @@ Additionally, I added a `signalr` feature in this project. So, every time there'
 ## Setup
 After you download/clone this project, you need to restore the packages on each project.
 
+### Run the complete application with Docker Compose
+
+The Compose setup uses the existing Angular 9 frontend, ASP.NET Core 3.1 API, and SQL Server database.
+Copy `.env.example` to `.env` and set `DB_PASSWORD` to a SQL Server password before starting the services.
+The API applies the checked-in EF Core migrations when it starts.
+
+| Service | Container port | Host port | URL |
+| --- | ---: | ---: | --- |
+| Angular frontend | 4200 | 3001 | http://localhost:3001 |
+| ASP.NET Core API | 5000 | 8081 | http://localhost:8081 |
+| SQL Server | 1433 | 5433 | localhost:5433 |
+
+```sh
+docker compose up -d --build
+```
+
+For the self-hosted GitHub Actions workflow, configure a repository secret named `DB_PASSWORD`.
+
 ### For Angular Project
 Navigate to the `angular` folder path and do the following:
 **To restore**
@@ -42,13 +60,12 @@ dotnet build
 ```
 dotnet run
 ```
+**To run backend tests**
+```
+dotnet test ../webapi.tests/webapi.tests.csproj
+```
 ### Connect to database
-Another thing, make sure to change the connection string in the `Startup.cs` class of the project `webapi`. If you have no database yet, do the migration. 
-
-Update the database:
-```
-dotnet ef database update
-```
+The API reads `ConnectionStrings:DefaultConnection` from configuration. For Docker Compose, set `DB_PASSWORD` in `.env`; EF Core migrations are applied automatically when the API starts.
 
 ## Project Overview
 
